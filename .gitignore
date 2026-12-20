@@ -1,0 +1,12 @@
+node_modules/
+.env
+playwright/.auth/*.json
+playwright/.auth/
+playwright-report/
+report/
+reports/
+test-results/
+.features-gen/
+blob-report/
+dist/
+*.log

@@ -1,0 +1,5 @@
+[
+  { "keyword": "top", "minimumMatches": 1 },
+  { "keyword": "dress", "minimumMatches": 1 },
+  { "keyword": "nonexistent-product-xyz", "minimumMatches": 0 }
+]

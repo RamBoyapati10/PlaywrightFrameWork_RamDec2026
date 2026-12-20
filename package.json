@@ -1,0 +1,38 @@
+{
+  "name": "ui-api-playwright-bdd",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Professional Playwright TypeScript UI/API BDD automation framework",
+  "type": "commonjs",
+  "scripts": {
+    "bdd:generate": "bddgen",
+    "test": "npm run bdd:generate && playwright test",
+    "test:ui": "npm run bdd:generate && playwright test --grep @ui",
+    "test:api": "npm run bdd:generate && playwright test --grep @api",
+    "test:smoke": "npm run bdd:generate && playwright test --grep @smoke",
+    "test:regression": "npm run bdd:generate && playwright test --grep @regression",
+    "test:headed": "npm run bdd:generate && playwright test --headed",
+    "test:debug": "npm run bdd:generate && playwright test --debug",
+    "test:chromium": "npm run bdd:generate && playwright test --project=chromium",
+    "test:firefox": "npm run bdd:generate && playwright test --project=firefox",
+    "test:webkit": "npm run bdd:generate && playwright test --project=webkit",
+    "report": "playwright show-report reports/html",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --ext .ts,.js",
+    "format": "prettier --write \"**/*.{ts,json,js,md}\""
+  },
+  "keywords": ["playwright", "typescript", "bdd", "automation"],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^26.6.12",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.17.0",
+    "playwright-bdd": "^10.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}

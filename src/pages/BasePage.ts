@@ -9,8 +9,18 @@ export class BasePage {
   }
 
   async acceptConsentIfPresent(): Promise<void> {
-    const consent = this.page.getByRole('button', { name: 'Consent' });
-    if (await consent.isVisible().catch(() => false)) await consent.click();
+    const consentCandidates = [
+      this.page.getByRole('button', { name: /^Consent$/i }),
+      this.page.getByRole('button', { name: /Accept all|Agree|I agree/i }),
+    ];
+
+    for (const consent of consentCandidates) {
+      if (await consent.first().isVisible().catch(() => false)) {
+        await consent.first().click({ timeout: 5_000 }).catch(() => undefined);
+        await this.page.waitForTimeout(200);
+        break;
+      }
+    }
   }
 
   async expectUrlContains(text: string): Promise<void> {

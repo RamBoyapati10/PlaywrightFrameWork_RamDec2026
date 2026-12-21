@@ -14,9 +14,11 @@ Then('the navigation menu should include Products, Cart and Signup, Login', asyn
 
 When('I enter invalid credentials', async ({ loginPage }) => {
   await loginPage.open();
-  await loginPage.login(env.testUserEmail, 'IncorrectPassword!');
+  await loginPage.enterCredentials(env.testUserEmail, 'IncorrectPassword!');
 });
-When('I submit the login form', async () => {});
+When('I submit the login form', async ({ loginPage }) => {
+  await loginPage.submit();
+});
 Then('I should see a login error message', async ({ loginPage }) => { await loginPage.expectLoginError(); });
 
 When('I login with supplied credentials if available', async ({ loginPage }) => {

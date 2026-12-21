@@ -11,8 +11,17 @@ export class ContactPage extends BasePage {
     await this.page.locator('form input[name="email"]').fill(email);
     await this.page.getByPlaceholder('Subject').fill('Automation test');
     await this.page.getByPlaceholder('Your Message Here').fill('Synthetic test message');
+
+    const dialogPromise = this.page.waitForEvent('dialog', { timeout: 10_000 })
+      .then(async dialog => dialog.accept().catch(() => undefined));
+
     await this.page.getByRole('button', { name: 'Submit' }).click();
+    await dialogPromise;
   }
 
-  async expectSuccess(): Promise<void> { await expect(this.page.getByText(/Success! Your details have been submitted/)).toBeVisible(); }
+  async expectSuccess(): Promise<void> {
+    await expect(
+      this.page.locator('#contact-page .status.alert-success')
+    ).toContainText(/Success! Your details have been submitted/i);
+  }
 }

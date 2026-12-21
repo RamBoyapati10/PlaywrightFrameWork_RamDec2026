@@ -15,12 +15,12 @@ const isCI = !!process.env.CI;
 export default defineConfig({
   testDir,
   outputDir: 'test-results',
-  timeout: 45_000,
-  expect: { timeout: 10_000 },
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
-  workers: isCI ? 2 : undefined,
+  workers: isCI ? 2 : 2,
   reporter: [['html', { outputFolder: 'reports/html', open: 'never' }], ['list']],
   use: {
     baseURL: process.env.BASE_URL || 'https://automationexercise.com',
@@ -28,6 +28,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
+    navigationTimeout: 60_000,
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },

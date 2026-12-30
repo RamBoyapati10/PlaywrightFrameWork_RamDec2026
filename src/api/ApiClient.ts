@@ -13,7 +13,15 @@ export class ApiClient {
 
   async dispose(): Promise<void> { await this.context?.dispose(); this.context = undefined; }
 
-  async get(path: string): Promise<APIResponse> { return (await this.getContext()).get(path); }
+  async get(path: string): Promise<APIResponse> {
+    const context = await this.getContext();
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const response = await context.get(path);
+      if (response.status() !== 503 || attempt === 2) return response;
+      await new Promise(resolve => setTimeout(resolve, 250 * 2 ** attempt));
+    }
+    throw new Error(`GET ${path} retry loop ended unexpectedly`);
+  }
   async postForm(path: string, form: Record<string, string>): Promise<APIResponse> {
     return (await this.getContext()).post(path, { form });
   }

@@ -2,8 +2,22 @@ import { createBdd } from 'playwright-bdd';
 import { test, expect } from '../../fixtures/customFixtures';
 import { env, hasPrimaryCredentials } from '../../utils/envManager';
 import { syntheticUser } from '../../utils/dataGenerator';
+import { ApiClient } from '../../api/ApiClient';
+import { UsersApi } from '../../api/UsersApi';
 
 const { When, Then } = createBdd(test);
+let existingEmailAccount: ReturnType<typeof syntheticUser> | undefined;
+
+async function deleteExistingEmailAccount(): Promise<void> {
+  if (!existingEmailAccount) return;
+  const client = new ApiClient(env.apiBaseUrl);
+  try {
+    await new UsersApi(client).deleteAccount(existingEmailAccount.email, existingEmailAccount.password);
+  } finally {
+    await client.dispose();
+    existingEmailAccount = undefined;
+  }
+}
 
 Then('the home page should be loaded', async ({ homePage }) => { await homePage.verifyLoaded(); });
 Then('the navigation menu should include Products, Cart and Signup, Login', async ({ page }) => {
@@ -22,6 +36,7 @@ When('I submit the login form', async ({ loginPage }) => {
 Then('I should see a login error message', async ({ loginPage }) => { await loginPage.expectLoginError(); });
 
 When('I login with supplied credentials if available', async ({ loginPage }) => {
+  test.skip(!hasPrimaryCredentials(), 'Supplied account credentials are not configured');
   await loginPage.login(env.testUserEmail, env.testUserPassword);
 });
 Then('I should be successfully logged in if credentials exist', async ({ loginPage }) => {
@@ -44,9 +59,30 @@ When('I register a unique synthetic customer', async ({ registrationPage }) => {
 Then('I should see account created', async ({ registrationPage }) => { await registrationPage.expectAccountCreated(); });
 
 When('I try to register using an existing email', async ({ registrationPage }) => {
-  await registrationPage.startRegistration(env.testUserName, env.testUserEmail);
+  existingEmailAccount = syntheticUser('existing');
+  const client = new ApiClient(env.apiBaseUrl);
+  try {
+    const response = await new UsersApi(client).createAccount(existingEmailAccount);
+    expect(response.status()).toBe(200);
+    const body = await response.json();
+    expect(body).toEqual(expect.objectContaining({ responseCode: 201 }));
+  } finally {
+    await client.dispose();
+  }
+  try {
+    await registrationPage.startRegistration(existingEmailAccount.name, existingEmailAccount.email);
+  } catch (error) {
+    await deleteExistingEmailAccount();
+    throw error;
+  }
 });
-Then('I should see an existing email error', async ({ registrationPage }) => { await registrationPage.expectExistingEmailError(); });
+Then('I should see an existing email error', async ({ registrationPage }) => {
+  try {
+    await registrationPage.expectExistingEmailError();
+  } finally {
+    await deleteExistingEmailAccount();
+  }
+});
 
 Then('product cards should be visible', async ({ page }) => { await expect(page.locator('.features_items .product-image-wrapper').first()).toBeVisible(); });
 When('I view the first product', async ({ productsPage }) => { await productsPage.viewFirstProduct(); });

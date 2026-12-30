@@ -48,8 +48,6 @@ npm run test:regression
 npm run test:headed
 npm run test:debug
 npm run test:chromium
-npm run test:firefox
-npm run test:webkit
 npm run report
 ```
 
@@ -69,7 +67,7 @@ npm run report
 
 ## Credentials and temporary accounts
 
-Public UI/API scenarios run without credentials. Supplied account scenarios skip when `TEST_USER_EMAIL` or `TEST_USER_PASSWORD` is empty. Integration tests generate isolated `@example.com` accounts and delete them through the API when cleanup is reached.
+Public UI/API scenarios run without credentials. Supplied account scenarios skip when `TEST_USER_EMAIL` or `TEST_USER_PASSWORD` is empty. Integration tests generate isolated `@example.com` accounts and delete them through the API when cleanup is reached. The existing-email scenario creates and deletes its own temporary account, so it does not depend on supplied credentials.
 
 Never log passwords or commit authentication storage state.
 

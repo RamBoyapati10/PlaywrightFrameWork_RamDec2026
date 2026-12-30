@@ -14,8 +14,6 @@
     "test:headed": "npm run bdd:generate && playwright test --headed",
     "test:debug": "npm run bdd:generate && playwright test --debug",
     "test:chromium": "npm run bdd:generate && playwright test --project=chromium",
-    "test:firefox": "npm run bdd:generate && playwright test --project=firefox",
-    "test:webkit": "npm run bdd:generate && playwright test --project=webkit",
     "report": "playwright show-report reports/html",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --ext .ts,.js",

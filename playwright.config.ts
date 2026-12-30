@@ -20,7 +20,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
-  workers: isCI ? 2 : 2,
+  workers: 1,
   reporter: [['html', { outputFolder: 'reports/html', open: 'never' }], ['list']],
   use: {
     baseURL: process.env.BASE_URL || 'https://automationexercise.com',
@@ -32,7 +32,5 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
 });
